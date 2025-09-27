@@ -1,0 +1,75 @@
+# Recovery init script for Raspberry Pi 5
+# Handles recovery mode initialization and partition mounting
+
+on early-init
+    # Mount essential filesystems early for recovery
+    mount debugfs /sys/kernel/debug /sys/kernel/debug mode=755
+    mount configfs configfs /config nodev noexec nosuid
+
+    # Set critical properties for recovery mode
+    setprop ro.boot.fstab_suffix rpi5
+    setprop ro.boot.hardware rpi5
+    setprop ro.hardware rpi5
+
+on init
+    # Set hardware and board properties for recovery
+    setprop ro.product.board rpi5
+    setprop ro.board.platform bcm2712
+
+    # Export essential paths for recovery
+    export ANDROID_ROOT /system
+    export ANDROID_DATA /data
+    export EXTERNAL_STORAGE /sdcard
+
+    # Create essential directories for recovery
+    mkdir /tmp 0770 root system
+    mkdir /system 0755 root root
+    mkdir /vendor 0755 root root
+    mkdir /data 0771 system system
+    mkdir /cache 0770 system cache
+    mkdir /config 0755 root root
+
+on early-fs
+    # Wait for storage devices to be ready in recovery
+    wait /dev/block/mmcblk0p1 10
+    wait /dev/block/mmcblk0p2 10
+    wait /dev/block/mmcblk0p3 10
+    wait /dev/block/mmcblk0p4 10
+
+    # Create device symlinks for recovery access
+    symlink /dev/block/mmcblk0p1 /dev/block/boot
+    symlink /dev/block/mmcblk0p2 /dev/block/system
+    symlink /dev/block/mmcblk0p3 /dev/block/vendor
+    symlink /dev/block/mmcblk0p4 /dev/block/userdata
+
+on fs
+    # Mount partitions for recovery operations
+    # System and vendor partitions are mounted read-only for recovery
+
+on post-fs
+    # Set filesystem permissions for recovery
+    chmod 0755 /system
+    chmod 0755 /vendor
+    chmod 0771 /data
+
+    # Enable recovery logging
+    mkdir /tmp/recovery.log 0770 root system
+
+on post-fs-data
+    # Create recovery-specific data directories
+    mkdir /data/misc/recovery 0770 system system
+
+    # Set up for ADB in recovery mode
+    mkdir /dev/usb-ffs 0770 shell shell
+    mkdir /dev/usb-ffs/adb 0770 shell shell
+
+    # Set permissions for recovery operations
+    chmod 0666 /dev/block/mmcblk0p1
+    chmod 0666 /dev/block/mmcblk0p2
+    chmod 0666 /dev/block/mmcblk0p3
+    chmod 0666 /dev/block/mmcblk0p4
+
+on boot
+    # Final recovery mode setup
+    setprop sys.boot_completed 1
+    setprop recovery.ready 1

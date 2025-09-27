@@ -1,0 +1,57 @@
+# Linker configuration for Raspberry Pi 5 Android
+# This file provides proper dynamic linker namespace configuration
+
+# Default configuration
+dir.system = /system/bin/:/system/lib64/:/system/lib/
+dir.vendor = /vendor/bin/:/vendor/lib64/:/vendor/lib/
+dir.system_ext = /system_ext/bin/:/system_ext/lib64/:/system_ext/lib/
+dir.product = /product/bin/:/product/lib64/:/product/lib/
+
+[system]
+additional.namespaces = sphal,vndk,rs,runtime
+
+# Default namespace configuration
+namespace.default.isolated = false
+namespace.default.search.paths = /system/${LIB}:/system_ext/${LIB}:/product/${LIB}
+namespace.default.permitted.paths = /system/${LIB}:/system_ext/${LIB}:/product/${LIB}:/vendor/${LIB}
+namespace.default.asan.search.paths = /system/${LIB}:/system_ext/${LIB}:/product/${LIB}
+namespace.default.asan.permitted.paths = /system/${LIB}:/system_ext/${LIB}:/product/${LIB}:/vendor/${LIB}
+namespace.default.links = sphal,vndk,runtime
+
+# Links to other namespaces
+namespace.default.link.sphal.shared_libs = libRS_internal.so:libbinder_ndk.so:libhidlbase.so
+namespace.default.link.vndk.shared_libs = %VNDK_SAMEPROCESS_LIBRARIES%:%VNDK_CORE_LIBRARIES%
+namespace.default.link.runtime.shared_libs = libart.so:libartbase.so:libnativehelper.so
+
+# SPHAL namespace for vendor HALs
+namespace.sphal.isolated = true
+namespace.sphal.visible = true
+namespace.sphal.search.paths = /vendor/${LIB}/hw:/vendor/${LIB}/egl:/vendor/${LIB}
+namespace.sphal.permitted.paths = /vendor/${LIB}/hw:/vendor/${LIB}/egl:/vendor/${LIB}
+namespace.sphal.asan.search.paths = /vendor/${LIB}/hw:/vendor/${LIB}/egl:/vendor/${LIB}
+namespace.sphal.asan.permitted.paths = /vendor/${LIB}/hw:/vendor/${LIB}/egl:/vendor/${LIB}
+namespace.sphal.links = default,vndk
+
+# VNDK namespace
+namespace.vndk.isolated = false
+namespace.vndk.visible = true
+namespace.vndk.search.paths = /system/${LIB}/vndk-sp:%VNDK_USING_CORE_VARIANT_LIBRARIES%
+namespace.vndk.permitted.paths = /system/${LIB}/vndk-sp:%VNDK_USING_CORE_VARIANT_LIBRARIES%
+namespace.vndk.asan.search.paths = /system/${LIB}/vndk-sp:%VNDK_USING_CORE_VARIANT_LIBRARIES%
+namespace.vndk.asan.permitted.paths = /system/${LIB}/vndk-sp:%VNDK_USING_CORE_VARIANT_LIBRARIES%
+
+# Runtime namespace for ART
+namespace.runtime.isolated = false
+namespace.runtime.visible = true
+namespace.runtime.search.paths = /system/${LIB}
+namespace.runtime.permitted.paths = /system/${LIB}
+namespace.runtime.asan.search.paths = /system/${LIB}
+namespace.runtime.asan.permitted.paths = /system/${LIB}
+
+# RS namespace
+namespace.rs.isolated = false
+namespace.rs.visible = true
+namespace.rs.search.paths = /system/${LIB}/vndk-sp:/system/${LIB}
+namespace.rs.permitted.paths = /system/${LIB}/vndk-sp:/system/${LIB}
+namespace.rs.asan.search.paths = /system/${LIB}/vndk-sp:/system/${LIB}
+namespace.rs.asan.permitted.paths = /system/${LIB}/vndk-sp:/system/${LIB}

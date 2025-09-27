@@ -1,0 +1,24 @@
+# Device type definitions for Raspberry Pi 5
+type rpi5_device, dev_type;
+type rpi5_block_device, dev_type;
+
+# GPIO devices
+type gpio_device, dev_type;
+
+# MMC block devices
+type mmc_device, dev_type;
+
+# Vendor init readable files
+type vendor_init_readable, file_type;
+
+# Allow init to access GPIO and device files
+allow init gpio_device:chr_file { read write open ioctl };
+allow init rpi5_device:chr_file { read write open ioctl };
+allow init mmc_device:blk_file { read write open ioctl };
+
+# Allow system_server access to GPIO for hardware control
+allow system_server gpio_device:chr_file { read write open ioctl };
+
+# Allow vold to access block devices for mounting
+allow vold rpi5_block_device:blk_file { read write open ioctl };
+allow vold mmc_device:blk_file { read write open ioctl };

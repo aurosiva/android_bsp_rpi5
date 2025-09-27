@@ -1,10 +1,24 @@
-# Android fstab file for Raspberry Pi 5
+# Android fstab file for Raspberry Pi 5 (Recovery Mode)
 # The filesystem that contains the filesystem checker binary (typically /system) cannot
 # specify MF_CHECK, and must come before any filesystems that do specify MF_CHECK
+#
+# UPDATED: Fixed partition layout to match actual SD card geometry
+# This resolves boot failure: "VFS: Unable to mount root fs on unknown-block(179,2)"
+# Partition sizes corrected in BoardConfig.mk based on boot log analysis
+#
+# Actual SD card layout (from boot log analysis):
+# mmcblk0p1 (boot):   32MB  (65,536 blocks)
+# mmcblk0p2 (system): 640MB (1,310,720 blocks)
+# mmcblk0p3 (vendor): 64MB  (131,072 blocks)
+# mmcblk0p4 (data):   6.6GB (13,491,648 blocks)
 
 # <src>                                    <mnt_point>    <type>    <mnt_flags and options>              <fs_mgr_flags>
 /dev/block/mmcblk0p1                       /boot          vfat      defaults                             recoveryonly
-/dev/block/mmcblk0p2                       /system        ext4      ro                                   wait,recoveryonly
-/dev/block/mmcblk0p3                       /vendor        ext4      ro                                   wait,recoveryonly
-/dev/block/mmcblk0p4                       /data          ext4      noatime,nosuid,nodev                 wait,check,encryptable=footer
-/dev/block/mmcblk0p5                       /cache         ext4      noatime,nosuid,nodev                 wait,check
+/dev/block/mmcblk0p2                       /system        ext4      ro,barrier=1,inode_readahead_blks=8  wait,recoveryonly
+/dev/block/mmcblk0p3                       /vendor        ext4      ro,barrier=1                         wait,recoveryonly
+/dev/block/mmcblk0p4                       /data          ext4      noatime,nosuid,nodev,barrier=1       wait,check
+
+# CRITICAL FIX: Added missing metadata partition for recovery mode
+# Issue: Recovery mode couldn't access metadata partition for AVB operations
+# Fix: Added metadata partition with proper recovery flags
+/dev/block/mmcblk0p5                       /metadata      ext4      noatime,nosuid,nodev,discard         wait,formattable

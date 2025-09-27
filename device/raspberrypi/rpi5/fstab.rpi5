@@ -1,0 +1,35 @@
+# Android fstab file for Raspberry Pi 5 - GENERIC RAMDISK BOOT APPROACH
+# Generic ramdisk boot: Android init mounts all partitions including system
+# Skip first stage mount - let standard Android init handle all mounting
+#
+# TRANSFORMATION: From complex first stage mount to generic ramdisk approach
+# - Kernel boots from ramdisk (not directly from system partition)
+# - Android init finds and processes this fstab for all partition mounting
+# - No device tree fstab dependencies
+#
+# Industrial features:
+# - Recovery support enabled
+# - Metadata partition for Android Verified Boot
+# - Production-grade partition layout with full storage utilization
+
+# <src>                                    <mnt_point>         <type>    <mnt_flags and options>                    <fs_mgr_flags>
+/dev/block/mmcblk0p1                       /boot               vfat      defaults                                   wait
+/dev/block/mmcblk0p2                       /system             ext4      ro,barrier=1                              wait,avb
+/dev/block/mmcblk0p3                       /vendor             ext4      ro,barrier=1                              wait
+/dev/block/mmcblk0p4                       /data               ext4      noatime,nosuid,nodev,barrier=1,noauto_da_alloc   wait,check,formattable,quota
+
+# Additional mount points
+/dev/block/mmcblk0p1                       /boot               vfat      defaults                                   recoveryonly
+/devices/platform/soc/*.usb/usb*          auto                auto      defaults                                   voldmanaged=usb:auto
+
+# Metadata partition for Android Verified Boot (Industrial enhancement)
+# Standard mount - mounted by Android init after system boot
+/dev/block/mmcblk0p5                       /metadata           ext4      noatime,nosuid,nodev,discard              wait,formattable
+
+# VBMeta partition for Android Verified Boot (virtual - handled by AVB)
+# Note: vbmeta is typically embedded in boot.img for Pi devices
+
+# Zram for swap - FIXED: Corrected syntax for Android init
+# Issue: zramsize=512M syntax was causing "Warning: zramsize= flag malformed"
+# Fix: Use proper Android zram configuration format
+/dev/block/zram0                           none                swap      defaults                                   zramsize=536870912,max_comp_streams=4

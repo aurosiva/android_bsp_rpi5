@@ -1,0 +1,72 @@
+# Raspberry Pi 5 Boot Configuration for AOSP
+# GPU Memory Split
+gpu_mem=128
+
+# Video Configuration
+hdmi_force_hotplug=1
+hdmi_group=2
+hdmi_mode=82
+hdmi_drive=2
+
+# Framebuffer configuration for Android
+framebuffer_width=1920
+framebuffer_height=1080
+framebuffer_depth=32
+framebuffer_ignore_alpha=1
+
+# Audio
+dtparam=audio=on
+audio_pwm_mode=2
+
+# Enable hardware interfaces
+dtparam=spi=on
+dtparam=i2c_arm=on
+dtparam=i2s=on
+
+# USB Configuration for ADB
+dtoverlay=dwc2
+enable_uart=1
+
+# Performance settings
+arm_boost=1
+over_voltage=6
+arm_freq=2400
+gpu_freq=750
+
+# RASPBERRY VANILLA + INDUSTRIAL APPROACH
+# Minimal device tree overlays - following Raspberry Vanilla clean approach
+# Removed complex Android-specific overlays for simplicity and reliability
+# Standard Android partition discovery will handle storage without custom overlays
+
+# Essential hardware overlays only (if needed)
+# dtoverlay=dwc2 (already enabled above)
+
+# ANDROID FSTAB: CRITICAL FIX - Enable device tree fstab for first stage mount
+# Android init requires DT fstab entries for successful first stage mount
+# File-based fstab alone is insufficient for ramdisk boot
+dtoverlay=android-fstab
+
+# REMOVED: Complex Android overlays that caused boot issues
+# - android-usb (using standard dwc2)
+# - android-i2c-sensor (using standard hardware detection)
+# - android-nvme (using standard storage detection)
+# - android-sdcard (using standard mmc detection)
+
+# Kernel loading - DIRECT SYSTEM BOOT (No ramdisk)
+kernel=kernel8.img
+# initramfs initramfs8.img followkernel  # DISABLED for direct system boot
+arm_64bit=1
+
+# Boot delay for stability
+boot_delay=1
+
+# Console settings (handled by cmdline.txt)
+
+# USB OTG mode for ADB over USB-C
+dr_mode=otg
+
+# Disable rainbow splash
+disable_splash=1
+
+# Camera support (if needed)
+start_x=0

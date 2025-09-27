@@ -1,0 +1,63 @@
+// Copyright (C) 2024 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+
+// Device-specific build configuration for Raspberry Pi 5
+
+soong_namespace {
+    imports: [
+        "hardware/interfaces",
+        "system/hardware/interfaces",
+    ],
+}
+
+// Prebuilt firmware files
+prebuilt_etc {
+    name: "rpi5_firmware",
+    src: "firmware/fixup4.dat",
+    sub_dir: "firmware",
+    vendor: true,
+}
+
+// Device configuration files
+prebuilt_etc {
+    name: "fstab.rpi5",
+    src: "fstab.rpi5",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "init.rpi5.rc",
+    src: "init.rpi5.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "init.rpi5.usb.rc",
+    src: "init.rpi5.usb.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+// Device Tree files
+prebuilt_firmware {
+    name: "rpi5_dtb_bcm2712_rpi_5_b",
+    src: "kernel/arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dtb",
+    filename_from_src: true,
+    vendor: true,
+}
+
+// INDUSTRIAL FIX: Removed DT fstab overlay compilation
+// Issue: Device tree fstab overlay caused boot failures
+// Fix: Using traditional Android fstab approach instead
+// DT overlays for fstab are no longer needed with androidboot.fstab_suffix=rpi5
+
+// Other Device Tree Overlays (non-fstab) can remain if needed for hardware features
+
+// Kernel image
+prebuilt_kernel_modules {
+    name: "rpi5_kernel_image",
+    srcs: ["kernel/arch/arm64/boot/Image"],
+    vendor: true,
+}

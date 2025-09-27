@@ -1,0 +1,1 @@
+console=ttyAMA10,115200 no_console_suspend root=/dev/mmcblk0p2 rootfstype=ext4 rootwait androidboot.hardware=rpi5 androidboot.selinux=enforcing androidboot.fstab_suffix=rpi5 androidboot.force_normal_boot=1 androidboot.debuggable=1 androidboot.adb.enabled=1

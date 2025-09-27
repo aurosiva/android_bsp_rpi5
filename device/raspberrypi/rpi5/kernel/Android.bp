@@ -2,19 +2,6 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 
-prebuilt_etc {
-    name: "rpi5_kernel_image",
-    src: "arch/arm64/boot/Image",
-    filename: "Image",
-    sub_dir: "kernel",
-}
-
-prebuilt_etc {
-    name: "rpi5_dtb_bcm2712_rpi_5_b",
-    src: "arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dtb",
-    filename: "bcm2712-rpi-5-b.dtb",
-    sub_dir: "dtb",
-}
 
 prebuilt_etc {
     name: "android_i2c_sensor_overlay",

@@ -1,0 +1,53 @@
+# ueventd configuration for Raspberry Pi 5
+# This file sets device permissions during early boot and is critical for system mounting
+
+# Block devices - Required for partition mounting (ENHANCED for all partitions)
+/dev/block/mmcblk*           0660   root       system
+/dev/block/mmcblk0p*         0660   root       system
+/dev/block/platform/*/*      0660   root       system
+/dev/block/platform/*/*/*    0660   root       system
+
+# GPIO devices for hardware control
+/dev/gpiomem*                0666   root       root
+/dev/gpiochip*               0660   system     gpio
+
+# Graphics devices for display
+/dev/dri/card*               0666   system     graphics
+/dev/dri/control*            0666   system     graphics
+/dev/dri/render*             0666   system     graphics
+
+# Input devices
+/dev/input/*                 0660   system     input
+
+# Audio devices
+/dev/snd/*                   0664   system     audio
+
+# USB devices for ADB
+/dev/usb-ffs/adb/*           0660   shell      shell
+/dev/usb-ffs/fastboot/*      0660   system     system
+
+# I2C devices
+/dev/i2c-*                   0660   system     i2c
+
+# SPI devices
+/dev/spidev*                 0660   system     spi
+
+# Serial devices
+/dev/ttyAMA*                 0660   system     system
+/dev/ttyUSB*                 0660   radio      radio
+
+# Memory devices
+/dev/ashmem                  0666   root       root
+
+# Power management
+/sys/power/wake_lock         0220   system     power
+/sys/power/wake_unlock       0220   system     power
+
+# CPU frequency control
+/sys/devices/system/cpu/cpu*/cpufreq/scaling_governor    0664  system  system
+/sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq    0664  system  system
+/sys/devices/system/cpu/cpu*/cpufreq/scaling_min_freq    0664  system  system
+
+# Thermal management
+/sys/class/thermal/thermal_zone*/temp                    0444  system  system
+/sys/class/thermal/thermal_zone*/trip_point_*_temp      0644  system  system

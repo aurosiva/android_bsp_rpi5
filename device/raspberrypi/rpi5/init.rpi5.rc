@@ -1,0 +1,93 @@
+# Copyright (C) 2024 The Android Open Source Project
+#
+# Early init script for Raspberry Pi 5
+# Handles first stage mount and early hardware initialization
+
+on early-init
+    # DIRECT SYSTEM BOOT + INDUSTRIAL APPROACH
+    # Direct system partition root - simplified early init with fast boot
+    # No ramdisk complexity - Android init handles partition discovery via fstab
+    setprop ro.boot.hardware rpi5
+    setprop ro.hardware rpi5
+
+    # Essential filesystems only (Raspberry Vanilla minimalism)
+    mount debugfs /sys/kernel/debug /sys/kernel/debug mode=755
+    mount configfs configfs /config nodev noexec nosuid
+
+    # Minimal essential directories (no complex device tree setup)
+    mkdir /dev/usb-ffs 0770 shell shell
+    mkdir /dev/usb-ffs/adb 0770 shell shell
+    mkdir /config 0755 root root
+    mkdir /linkerconfig 0755 root root
+
+    # NO complex device block directory creation - standard Android init handles this
+    # This eliminates first stage mount complexity per Raspberry Vanilla approach
+
+on init
+    # Set hardware and board properties
+    setprop ro.product.board rpi5
+    setprop ro.board.platform bcm2712
+
+    # Enable console and debugging
+    setprop ro.debuggable 1
+    setprop ro.adb.secure 0
+    setprop persist.service.adb.enable 1
+
+    # Memory and performance optimizations
+    write /proc/sys/vm/swappiness 10
+    write /proc/sys/vm/dirty_ratio 5
+    write /proc/sys/vm/dirty_background_ratio 2
+
+    # Set scheduler for SD card performance
+    write /sys/block/mmcblk0/queue/scheduler deadline
+    write /sys/block/mmcblk0/queue/read_ahead_kb 2048
+
+on early-fs
+    # DIRECT SYSTEM BOOT + INDUSTRIAL APPROACH
+    # System partition already mounted as root by kernel
+    # Standard Android init handles additional partition mounting via fstab.rpi5
+    # No manual device setup needed - direct hardware access
+
+on fs
+    # DIRECT SYSTEM BOOT + INDUSTRIAL APPROACH
+    # System partition serves as root filesystem directly
+    # Additional partitions (vendor, data) mounted via fstab.rpi5 discovery
+    # Fast boot with minimal filesystem complexity
+
+on post-fs
+    # Set up firmware loading paths
+    write /sys/kernel/mm/transparent_hugepage/enabled never
+
+    # GPU and display setup
+    chmod 0666 /dev/dri/card0
+    chmod 0666 /dev/dri/controlD64
+    chmod 0666 /dev/dri/renderD128
+
+    # Audio setup
+    mkdir /data/misc/audio 0770 audioserver audio
+
+on post-fs-data
+    # Create data directories for Raspberry Pi specific services
+    mkdir /data/misc/rpi 0770 system system
+    mkdir /data/misc/rpi/logs 0770 system system
+
+    # Set permissions for GPIO access
+    chmod 0666 /dev/gpiomem0
+    chmod 0666 /dev/gpiomem1
+    chmod 0666 /dev/gpiomem2
+    chmod 0666 /dev/gpiomem3
+    chmod 0666 /dev/gpiomem4
+
+on boot
+    # Final hardware setup
+    setprop sys.boot_completed 1
+
+    # Enable thermal management
+    write /sys/devices/virtual/thermal/thermal_zone0/mode enabled
+
+    # Network and connectivity setup
+    setprop wifi.interface wlan0
+    setprop bluetooth.enable_timeout_ms 11000
+
+# Service definitions would go here if needed
+# Currently using existing services from automotive base

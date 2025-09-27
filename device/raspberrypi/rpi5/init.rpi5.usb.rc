@@ -1,0 +1,81 @@
+# Copyright (C) 2024 The Android Open Source Project
+#
+# USB configuration for Raspberry Pi 5
+
+on init
+    # Set USB configfs mode
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller "fe980000.usb"
+    setprop ro.adb.secure 0
+    setprop persist.service.adb.enable 1
+
+on post-fs-data
+    # Create configfs directories
+    mkdir /config 0755 root root
+    mount configfs none /config
+    mkdir /config/usb_gadget/g1 0770 shell shell
+    write /config/usb_gadget/g1/idVendor 0x18d1
+    write /config/usb_gadget/g1/idProduct 0x4ee7
+    mkdir /config/usb_gadget/g1/strings/0x409 0770 shell shell
+    write /config/usb_gadget/g1/strings/0x409/serialnumber "rpi5android"
+    write /config/usb_gadget/g1/strings/0x409/manufacturer "Raspberry Pi Foundation"
+    write /config/usb_gadget/g1/strings/0x409/product "Raspberry Pi 5 Android"
+
+    # Create function directories
+    mkdir /config/usb_gadget/g1/functions/ffs.adb 0770 shell shell
+    mkdir /config/usb_gadget/g1/functions/ffs.fastboot 0770 shell shell
+
+    # Create configuration
+    mkdir /config/usb_gadget/g1/configs/b.1 0770 shell shell
+    mkdir /config/usb_gadget/g1/configs/b.1/strings/0x409 0770 shell shell
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "adb"
+
+    # Mount functionfs
+    mkdir /dev/usb-ffs 0770 shell shell
+    mkdir /dev/usb-ffs/adb 0770 shell shell
+    mkdir /dev/usb-ffs/fastboot 0770 shell shell
+    mount functionfs adb /dev/usb-ffs/adb rmode=0770,fmode=0660,uid=2000,gid=2000
+    mount functionfs fastboot /dev/usb-ffs/fastboot rmode=0770,fmode=0660,uid=2000,gid=2000
+
+    # Set permissions
+    chown shell shell /config/usb_gadget/g1/UDC
+    chmod 0660 /config/usb_gadget/g1/UDC
+
+# ADB over USB configuration
+on property:sys.usb.config=adb && property:sys.usb.configfs=1
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC "none"
+    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
+    write /config/usb_gadget/g1/UDC "fe980000.usb"
+    setprop sys.usb.state ${sys.usb.config}
+
+# Fastboot configuration
+on property:sys.usb.config=fastboot && property:sys.usb.configfs=1
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC "none"
+    symlink /config/usb_gadget/g1/functions/ffs.fastboot /config/usb_gadget/g1/configs/b.1/f1
+    write /config/usb_gadget/g1/UDC "fe980000.usb"
+    setprop sys.usb.state ${sys.usb.config}
+
+# ADB and fastboot configuration
+on property:sys.usb.config=adb,fastboot && property:sys.usb.configfs=1
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC "none"
+    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
+    symlink /config/usb_gadget/g1/functions/ffs.fastboot /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC "fe980000.usb"
+    setprop sys.usb.state ${sys.usb.config}
+
+# Disable USB
+on property:sys.usb.config=none && property:sys.usb.configfs=1
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC "none"
+    setprop sys.usb.state ${sys.usb.config}
+
+# Set default USB configuration
+on boot
+    setprop persist.vendor.usb.config adb

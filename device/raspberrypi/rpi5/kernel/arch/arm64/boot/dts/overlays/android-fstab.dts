@@ -1,0 +1,53 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "brcm,bcm2712";
+
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            firmware {
+                android {
+                    compatible = "android,firmware";
+
+                    fstab {
+                        compatible = "android,fstab";
+
+                        system {
+                            compatible = "android,system";
+                            dev = "/dev/block/mmcblk0p2";
+                            type = "ext4";
+                            mnt_flags = "ro,barrier=1";
+                            fsmgr_flags = "wait,avb";
+                        };
+
+                        vendor {
+                            compatible = "android,vendor";
+                            dev = "/dev/block/mmcblk0p3";
+                            type = "ext4";
+                            mnt_flags = "ro,barrier=1";
+                            fsmgr_flags = "wait";
+                        };
+
+                        userdata {
+                            compatible = "android,userdata";
+                            dev = "/dev/block/mmcblk0p4";
+                            type = "ext4";
+                            mnt_flags = "noatime,nosuid,nodev,barrier=1,noauto_da_alloc";
+                            fsmgr_flags = "wait,check,formattable,quota";
+                        };
+
+                        metadata {
+                            compatible = "android,metadata";
+                            dev = "/dev/block/mmcblk0p5";
+                            type = "ext4";
+                            mnt_flags = "noatime,nosuid,nodev,discard";
+                            fsmgr_flags = "wait,formattable";
+                        };
+                    };
+                };
+            };
+        };
+    };
+};

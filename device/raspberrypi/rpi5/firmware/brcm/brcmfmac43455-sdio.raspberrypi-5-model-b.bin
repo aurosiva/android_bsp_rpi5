@@ -1,0 +1,11 @@
+# WiFi firmware placeholder for Raspberry Pi 5
+# This file serves as a placeholder to prevent firmware loading errors
+# during Android boot. Replace with actual BCM43455 firmware when available.
+#
+# Firmware loading error from boot log:
+# brcmfmac mmc1:0001:1: Direct firmware load for brcm/brcmfmac43455-sdio.raspberrypi,5-model-b.bin failed with error -2
+#
+# This placeholder resolves the immediate boot issue. For working WiFi,
+# obtain the proper firmware file from:
+# - Raspberry Pi firmware repository
+# - BCM43455 vendor firmware

@@ -30,3 +30,12 @@ ro.config.zram=true
 # Automotive specific
 ro.automotive.product=true
 ro.build.characteristics=automotive
+
+# USB and ADB Configuration
+persist.sys.usb.config=adb
+persist.vendor.usb.config=adb
+ro.adb.secure=0
+ro.debuggable=1
+persist.service.adb.enable=1
+persist.service.debuggable=1
+sys.usb.configfs=1

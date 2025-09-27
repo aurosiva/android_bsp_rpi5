@@ -1,0 +1,22 @@
+# Raspberry Pi 5 specific file contexts
+# RASPBERRY VANILLA + INDUSTRIAL APPROACH - No first stage ramdisk needed
+# Using pure ramdisk root approach - removed first stage mount dependencies
+
+# Device nodes
+/dev/block/mmcblk0.*                  u:object_r:mmc_device:s0
+/dev/gpiomem.*                        u:object_r:gpio_device:s0
+/dev/dri/.*                           u:object_r:gpu_device:s0
+
+# System paths
+/boot(/.*)?                           u:object_r:rootfs:s0
+/system/bin/.*                        u:object_r:system_file:s0
+/vendor/bin/.*                        u:object_r:vendor_file:s0
+
+# Library paths
+/lib64(/.*)?                          u:object_r:system_file:s0
+/system/lib(/.*)?                     u:object_r:system_file:s0
+/system/lib64(/.*)?                   u:object_r:system_file:s0
+
+# Init scripts
+/vendor/etc/init/init\.rpi5\.rc       u:object_r:vendor_init_readable:s0
+/vendor/etc/init/init\.rpi5\.usb\.rc  u:object_r:vendor_init_readable:s0
